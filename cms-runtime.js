@@ -9,7 +9,7 @@ window.MarutiCMS={ready:(async()=>{
  }else{
   try{const r=await fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/rpc/cms_public_snapshot',{method:'POST',headers:{apikey:cfg.publishableKey,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(3500),cache:'no-store'});if(r.ok)snapshot=await r.json();}catch{/* The approved original HTML remains usable if the service is unavailable. */}
  }
- if(!snapshot)return;let visualNodes;try{if(visualMode)visualNodes=window.MarutiContent.collectTextNodes(document);window.MarutiContent.apply(document,snapshot,page,cfg.url);}catch(e){console.warn('MARUTI content could not be loaded. Original content retained.',e.message);return;}
+ if(!snapshot&&location.protocol==='file:')snapshot=window.MARUTI_LOCAL_PUBLISHED;if(!snapshot)return;let visualNodes;try{if(visualMode)visualNodes=window.MarutiContent.collectTextNodes(document);window.MarutiContent.apply(document,snapshot,page,cfg.url);}catch(e){console.warn('MARUTI content could not be loaded. Original content retained.',e.message);return;}
  if(visualMode){await new Promise(resolve=>{const script=document.createElement('script');script.src='cms-visual.js?v=1';script.onload=()=>{window.MarutiVisual.attach(document,visualNodes,page);resolve();};script.onerror=()=>{window.parent.postMessage({type:'maruti-visual-error',token:previewToken},location.origin);resolve();};document.head.append(script);});}
  const id=snapshot.analytics?.measurementId;if(!id||window.parent!==window)return;
  // Tracking starts only after an explicit visitor choice; the site remains usable without it.
